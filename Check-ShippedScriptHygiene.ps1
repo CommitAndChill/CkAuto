@@ -72,11 +72,19 @@ for ($i = 0; $i -lt $lines.Count; $i++)
 if ($findings.Count -eq 0) { exit 0 }
 
 $leaf = Split-Path -Leaf $path
-Write-Host ''
-Write-Host "[shipped-script hygiene] $leaf ships to players as loose source."
-foreach ($f in ($findings | Select-Object -First 8)) { Write-Host $f }
-if ($findings.Count -gt 8) { Write-Host "  ... and $($findings.Count - 8) more" }
-Write-Host '  Fix the ASCII findings with: python CkAuto/Sanitize-ShippedScripts.py --apply'
-Write-Host '  (advisory only; SKIP_SHIPPED_SCRIPT_HINT=1 silences this)'
+$text = New-Object System.Collections.Generic.List[string]
+$text.Add("[shipped-script hygiene] $leaf ships to players as loose source.")
+foreach ($f in ($findings | Select-Object -First 8)) { $text.Add($f) }
+if ($findings.Count -gt 8) { $text.Add("  ... and $($findings.Count - 8) more") }
+$text.Add('  Fix the ASCII findings with: python CkAuto/Sanitize-ShippedScripts.py --apply')
+$text.Add('  (advisory only; SKIP_SHIPPED_SCRIPT_HINT=1 silences this)')
+
+# Plain PostToolUse stdout never reaches Claude; additionalContext does.
+@{
+    hookSpecificOutput = @{
+        hookEventName     = 'PostToolUse'
+        additionalContext = ($text -join "`n")
+    }
+} | ConvertTo-Json -Depth 5 -Compress | Write-Output
 
 exit 0
