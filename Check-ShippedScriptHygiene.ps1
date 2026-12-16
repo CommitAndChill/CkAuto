@@ -41,7 +41,7 @@ $inShippedRoot = ($normalized -match '/Script/') -and (
 )
 if (-not $inShippedRoot) { exit 0 }
 
-$lines = Get-Content -LiteralPath $path -Encoding UTF8
+$lines = @(Get-Content -LiteralPath $path -Encoding UTF8)
 $findings = New-Object System.Collections.Generic.List[string]
 
 # Player-facing prose is exempt: authored dialogue and localized UI text keep
